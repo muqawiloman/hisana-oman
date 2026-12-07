@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from pathlib import Path
-from engine import analyze
+from ai_engine import hybrid_analyze
 app=FastAPI(title="HISANA Intelligence")
 class Message(BaseModel):
     text: str=Field(min_length=1,max_length=12000)
@@ -15,6 +15,6 @@ def health():
 @app.post("/api/analyze")
 def scan(message:Message):
     try:
-        return analyze(message.text)
+        return hybrid_analyze(message.text)
     except ValueError:
         raise HTTPException(422,"Invalid message")
