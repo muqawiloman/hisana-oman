@@ -54,3 +54,11 @@ def sudda():
 def sudda_metrics():
     with metrics_lock:
         return JSONResponse(dict(metrics),headers={"Cache-Control":"no-store"})
+
+from engine import analyze_sequence
+@app.post("/api/intent")
+def intent(message:Message):
+    try:
+        return analyze_sequence(message.text)
+    except ValueError:
+        raise HTTPException(422,"Invalid conversation")
