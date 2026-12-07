@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from pathlib import Path
+from typing import Literal
 import json, os, urllib.request, threading
 from fastapi.responses import JSONResponse
 slots = threading.BoundedSemaphore(2)
@@ -9,6 +10,7 @@ from ai_engine import hybrid_analyze
 app=FastAPI(title="HISANA Intelligence")
 class Message(BaseModel):
     text: str=Field(min_length=1,max_length=12000)
+    language: Literal['ar','en']='ar'
 @app.get("/")
 def home():
     return FileResponse(Path(__file__).with_name("index.html"))
@@ -31,7 +33,7 @@ def scan(message:Message):
     if not slots.acquire(blocking=False):
         raise HTTPException(429,"Please retry shortly")
     try:
-        return hybrid_analyze(message.text)
+        return hybrid_analyze(message.text,message.language)
     except ValueError:
         raise HTTPException(422,"Invalid message")
     finally:
