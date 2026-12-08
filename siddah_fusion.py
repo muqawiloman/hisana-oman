@@ -1,9 +1,9 @@
-"""Decision policy: model agreement never guarantees safety."""
+"""Conservative fusion: lexical model agreement is not independent proof."""
 def fuse(rule_level, bayes, neural):
     labels={bayes["label"],neural["label"]}
     if rule_level=="high":
         return {"decision":"high_risk","review_recommended":True}
-    if labels=={"fraud"}:
+    if rule_level=="medium" and labels=={"fraud"}:
         return {"decision":"suspected_fraud","review_recommended":True}
     if rule_level=="medium" or labels!={"benign"}:
         return {"decision":"uncertain","review_recommended":True}
