@@ -11,3 +11,7 @@ class FusionTests(unittest.TestCase):
         self.assertEqual(fuse("low",{"label":"benign"},{"label":"benign"})["decision"],"low_observed_risk")
     def test_medium(self):
         self.assertTrue(fuse("medium",{"label":"benign"},{"label":"benign"})["review_recommended"])
+    def test_lexical_agreement_not_proof(self):
+        self.assertEqual(fuse("low",{"label":"fraud"},{"label":"fraud"})["decision"],"uncertain")
+    def test_context_and_agreement(self):
+        self.assertEqual(fuse("medium",{"label":"fraud"},{"label":"fraud"})["decision"],"suspected_fraud")
