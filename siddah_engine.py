@@ -33,9 +33,13 @@ def infer(text, language="ar"):
     t=normalize(text)
     findings={}
     for code,weight,pattern in RULES:
-        if re.search(pattern,t):
+        for match in re.finditer(pattern,t):
+            prefix=t[max(0,match.start()-35):match.start()]
+            if code in {"credential_request","payment"} and re.search(r"(?:لا|عدم|احذر من|never|do not|don't)\s+(?:\w+\s+){0,2}$",prefix):
+                continue
             findings[code]=weight
-    for url in re.findall(r"https?://[^\s<>]+",t)[:30]:
+            break
+    for url in re.findall(r"https?://[^\s<>]+",unicodedata.normalize("NFKC",text),re.I)[:30]:
         try:
             p=urlsplit(url)
             host=p.hostname or ""
@@ -48,4 +52,4 @@ def infer(text, language="ar"):
         findings["sequence"]=20
     score=min(100,sum(findings.values()))
     en=language=="en"
-    return {"engine":"SIDDAH-local-v1","score":score,"level":"high" if score>=60 else "medium" if score>=25 else "low","findings":[{"code":k,"weight":v,"reason":LABELS[k][int(en)]} for k,v in findings.items()],"sequence":seq["sequence"],"safety_guaranteed":False,"score_type":"heuristic_not_probability","recommendation":("Verify independently. Never share credentials." if en else "تحقق عبر القنوات الرسمية ولا تشارك رموز التحقق."),"ai_status":"heuristic_only"}
+    return {"engine":"SIDDAH-local-v3","score":score,"level":"high" if score>=60 else "medium" if score>=25 else "low","findings":[{"code":k,"weight":v,"reason":LABELS[k][int(en)]} for k,v in findings.items()],"sequence":seq["sequence"],"safety_guaranteed":False,"score_type":"heuristic_not_probability","recommendation":("Verify independently. Never share credentials." if en else "تحقق عبر القنوات الرسمية ولا تشارك رموز التحقق."),"ai_status":"heuristic_only"}
