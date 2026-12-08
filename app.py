@@ -66,3 +66,19 @@ def intent(message:Message):
 @app.get("/mobile-demo")
 def mobile_demo():
     return FileResponse(Path(__file__).with_name("mobile-demo.html"))
+
+from siddah_engine import infer
+@app.post("/api/siddah/analyze")
+def siddah_analyze(message: Message):
+    if not slots.acquire(blocking=False):
+        raise HTTPException(429, "Please retry shortly")
+    try:
+        result = infer(message.text, message.language)
+        with metrics_lock:
+            metrics["total"] += 1
+            metrics[result["level"]] += 1
+        return result
+    except ValueError:
+        raise HTTPException(422, "Invalid message")
+    finally:
+        slots.release()
