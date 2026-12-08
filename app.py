@@ -95,3 +95,7 @@ def siddah_analyze(message: Message):
         raise HTTPException(422, "Invalid message")
     finally:
         slots.release()
+
+@app.get("/api/siddah/status")
+def siddah_status():
+    return {"status":"local_models_ready","external_ai_required":False,"training_examples":len(TRAIN),"training_source":"synthetic_grouped_v1","production_ready":False}
