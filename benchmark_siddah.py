@@ -1,4 +1,7 @@
 import json
+from time import perf_counter
+from siddah_engine import infer
+from siddah_fusion import fuse
 from siddah_corpus import split, TEST_FAMILIES
 from siddah_ml import train, predict
 from siddah_neural import train as nt, predict as np
@@ -13,6 +16,18 @@ def evaluate():
         tp=matrix["fraud"]["fraud"]
         fp=matrix["benign"]["fraud"]
         results[name]={"matrix":matrix,"recall":tp/sum(matrix["fraud"].values()),"false_positive_rate":fp/sum(matrix["benign"].values()),"accuracy":(tp+matrix["benign"]["benign"])/len(testing)}
+    b,n=train(training),nt(training,epochs=15)
+    matrix={y:{p:0 for p in ("high_risk","suspected_fraud","uncertain","low_observed_risk")} for y in ("fraud","benign")}
+    times=[]
+    for t,y in testing:
+        start=perf_counter()
+        decision=fuse(infer(t,"ar")["level"],predict(b,t),np(n,t))["decision"]
+        times.append(perf_counter()-start)
+        matrix[y][decision]+=1
+    recall=sum(matrix["fraud"][k] for k in ("high_risk","suspected_fraud"))/sum(matrix["fraud"].values())
+    fp=sum(matrix["benign"][k] for k in ("high_risk","suspected_fraud"))/sum(matrix["benign"].values())
+    p95=sorted(times)[int(.95*(len(times)-1))]
+    results["fusion"]={"matrix":matrix,"recall":recall,"false_positive_rate":fp,"p95_seconds":p95,"review_rate":sum(sum(v for k,v in row.items() if k!="low_observed_risk") for row in matrix.values())/len(testing),"synthetic_targets_met":recall>=.95 and fp<.02 and p95<1,"production_ready":False}
     return {"synthetic_only":True,"training":len(training),"testing":len(testing),"held_out_families":sorted(TEST_FAMILIES),"results":results}
 if __name__=="__main__":
     print(json.dumps(evaluate(),indent=2))
