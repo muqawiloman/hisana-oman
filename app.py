@@ -68,12 +68,20 @@ def mobile_demo():
     return FileResponse(Path(__file__).with_name("mobile-demo.html"))
 
 from siddah_engine import infer
+from siddah_ml import train, predict
+from siddah_dataset import TRAIN
+siddah_model = train(TRAIN)
 @app.post("/api/siddah/analyze")
 def siddah_analyze(message: Message):
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Please retry shortly")
     try:
         result = infer(message.text, message.language)
+        result['ml'] = predict(siddah_model, message.text)
+        result['ai_status'] = 'local_ml_completed'
+        result['ml_training_source'] = 'synthetic_prototype'
+        if result['ml']['label'] == 'fraud' and result['level'] == 'low':
+            result['review_recommended'] = True
         with metrics_lock:
             metrics["total"] += 1
             metrics[result["level"]] += 1
