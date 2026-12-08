@@ -69,10 +69,12 @@ def mobile_demo():
 
 from siddah_engine import infer
 from siddah_ml import train, predict
-from siddah_dataset import TRAIN
+from siddah_corpus import split
+from siddah_fusion import fuse
+TRAIN, _heldout = split()
 from siddah_neural import train as neural_train, predict as neural_predict
 siddah_model = train(TRAIN)
-siddah_neural_model = neural_train(TRAIN)
+siddah_neural_model = neural_train(TRAIN, epochs=15)
 @app.post("/api/siddah/analyze")
 def siddah_analyze(message: Message):
     if not slots.acquire(blocking=False):
@@ -82,10 +84,9 @@ def siddah_analyze(message: Message):
         result['ml'] = predict(siddah_model, message.text)
         result['neural'] = neural_predict(siddah_neural_model, message.text)
         result['ai_status'] = 'local_ml_completed'
-        result['review_recommended'] = result['neural']['label'] != result['ml']['label'] or result['ml']['label'] == 'uncertain'
-        result['ml_training_source'] = 'synthetic_prototype'
-        if result['ml']['label'] == 'fraud' and result['level'] == 'low':
-            result['review_recommended'] = True
+        result.update(fuse(result['level'], result['ml'], result['neural']))
+        result['ml_training_source'] = 'synthetic_grouped_v1'
+        result['training_examples'] = len(TRAIN)
         with metrics_lock:
             metrics["total"] += 1
             metrics[result["level"]] += 1
