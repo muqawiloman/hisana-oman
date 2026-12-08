@@ -30,4 +30,5 @@ def predict(model, text):
         scores[label] = math.log(model["docs"][label]/sum(model["docs"].values()))
         scores[label] += sum(n*math.log((counts.get(k,0)+1)/denom) for k,n in f.items() if k in vocab)
     coverage = sum(n for k,n in f.items() if k in vocab)/max(1,sum(f.values()))
-    return {"label":max(scores,key=scores.get) if coverage>=0.3 else "uncertain","coverage":round(coverage,3),"log_margin":round(scores["fraud"]-scores["benign"],3),"calibrated":False}
+    margin=(scores["fraud"]-scores["benign"])/max(1,sum(n for k,n in f.items() if k in vocab))
+    return {"label":max(scores,key=scores.get) if coverage>=0.45 and abs(margin)>=0.12 else "uncertain","normalized_margin":round(margin,4),"coverage":round(coverage,3),"log_margin":round(scores["fraud"]-scores["benign"],3),"calibrated":False}
