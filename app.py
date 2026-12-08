@@ -62,3 +62,7 @@ def intent(message:Message):
         return analyze_sequence(message.text)
     except ValueError:
         raise HTTPException(422,"Invalid conversation")
+
+@app.get("/mobile-demo")
+def mobile_demo():
+    return FileResponse(Path(__file__).with_name("mobile-demo.html"))
