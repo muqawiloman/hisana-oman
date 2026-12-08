@@ -17,3 +17,5 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -v
       - run: python evaluate_siddah.py
+
+      - run: python benchmark_siddah.py
