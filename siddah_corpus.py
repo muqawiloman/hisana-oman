@@ -13,6 +13,17 @@ FAMILIES = {
  "official_notice": ("benign", ["راجع الفرع الرسمي", "استخدم التطبيق الرسمي", "contact official support", "visit the official branch"], ["دون مشاركة بياناتك", "للاستفسار", "for assistance", "without sharing credentials"]),
 }
 TEST_FAMILIES = {"job_fee","family_emergency","routine","official_notice"}
+FAMILIES.update({
+ "fake_refund": ("fraud", ["استرجاع مبلغك يتطلب بيانات البطاقة", "عشان نرجع فلوسك ارسل الرمز", "refund requires your card details", "send verification code for refund"], ["من قسم الحسابات", "خلال دقائق", "from billing support", "within minutes"]),
+ "fake_prize": ("fraud", ["فزت بمكافأة حول رسوم", "جائزتك جاهزة ادفع", "you won pay a fee", "claim prize by sending money"], ["اليوم فقط", "قبل انتهاء العرض", "today only", "before expiry"]),
+ "invoice": ("benign", ["فاتورة الكهرباء متاحة", "راجع فاتورتك بالتطبيق الرسمي", "your utility bill is available", "invoice available in official portal"], ["للشهر الحالي", "للمراجعة", "for this month", "for your records"]),
+ "school": ("benign", ["تم تأجيل الاختبار", "اجتماع اولياء الامور", "exam postponed", "parent meeting"], ["الى الاسبوع القادم", "في المدرسة", "next week", "at school"]),
+ "fake_customs": ("fraud", ["شحنتك محجوزة ادفع رسوم تحرير", "ادفع مبلغ لفك حجز الطرد", "parcel held pay release fee", "customs clearance requires transfer"], ["عبر الرابط المرسل", "قبل ارجاع الطرد", "via the message link", "before return"]),
+ "fake_charity": ("fraud", ["حول تبرع لحسابي الشخصي باسم الجمعية", "تبرع لي باسم المؤسسة ولا تسأل", "donate to my personal account on behalf of charity", "send charity funds to my private wallet"], ["لا تتحقق من الجمعية", "لا تخبر احد", "do not verify", "keep it private"]),
+ "receipt": ("benign", ["تم تسجيل دفعتك", "ايصال الدفع جاهز", "payment received", "receipt is available"], ["احتفظ بالايصال", "لا يلزم اجراء", "keep your receipt", "no action required"]),
+ "security_notice": ("benign", ["لا ترسل رمز التحقق لأي احد", "لا تحول المال بناء على رسالة مجهولة", "never send a verification code", "do not transfer money to strangers"], ["تحقق من المصدر", "اتصل بالجهة الرسمية", "verify the source", "contact official support"]),
+})
+TEST_FAMILIES.update({"fake_customs","fake_charity","receipt","security_notice"})
 def corpus():
     rows=[]
     for family,(label,starts,ends) in FAMILIES.items():
