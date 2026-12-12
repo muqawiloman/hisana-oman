@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "status": "seed_taxonomy_not_training_corpus",
+  "sources": [
+    {
+      "url": "https://www.ftc.gov/enforcement/consumer-sentinel-network/reports",
+      "use": "aggregate taxonomy reference only",
+      "individual_reports_imported": 0,
+      "license_review": "pending before importing external data"
+    }
+  ],
+  "families": [
+    {
+      "id": "advance_fee",
+      "era": "historical",
+      "signal": "payment_before_benefit",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "holdout"
+    },
+    {
+      "id": "ponzi",
+      "era": "historical",
+      "signal": "unrealistic_returns",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "prize",
+      "era": "historical",
+      "signal": "unexpected_reward",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "charity",
+      "era": "historical",
+      "signal": "unverified_identity",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "bank_impersonation",
+      "era": "modern",
+      "signal": "credential_request",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "holdout"
+    },
+    {
+      "id": "delivery",
+      "era": "modern",
+      "signal": "unexpected_payment",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "job",
+      "era": "modern",
+      "signal": "payment_before_benefit",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "investment",
+      "era": "modern",
+      "signal": "unrealistic_returns",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "family_impersonation",
+      "era": "modern",
+      "signal": "unverified_identity",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "holdout"
+    },
+    {
+      "id": "invoice",
+      "era": "modern",
+      "signal": "changed_payment_destination",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "agent_impersonation",
+      "era": "future_hypothesis",
+      "signal": "unverified_authority",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "challenge"
+    },
+    {
+      "id": "synthetic_identity",
+      "era": "future_hypothesis",
+      "signal": "unverified_identity",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "challenge"
+    },
+    {
+      "id": "autonomous_payment",
+      "era": "future_hypothesis",
+      "signal": "unexpected_payment",
+      "label": "risk_pattern",
+      "provenance": "author_created_taxonomy",
+      "partition": "challenge"
+    },
+    {
+      "id": "legitimate_bank_notice",
+      "era": "modern",
+      "signal": "independent_verification",
+      "label": "benign",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "legitimate_invoice",
+      "era": "modern",
+      "signal": "verified_payment_destination",
+      "label": "benign",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    },
+    {
+      "id": "legitimate_family_request",
+      "era": "modern",
+      "signal": "independent_verification",
+      "label": "benign",
+      "provenance": "author_created_taxonomy",
+      "partition": "development"
+    }
+  ],
+  "limitations": [
+    "No real case records or personal data",
+    "Signals alone do not establish fraud",
+    "No accuracy claims",
+    "Future hypotheses are not observed incidents",
+    "Family partitions must be enforced in downstream training"
+  ]
+}
