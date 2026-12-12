@@ -137,6 +137,38 @@
       "label": "benign",
       "provenance": "author_created_taxonomy",
       "partition": "development"
+    },
+    {
+      "id": "legitimate_delivery_notice",
+      "era": "modern",
+      "partition": "holdout",
+      "signal": "independent_verification",
+      "label": "benign",
+      "provenance": "author_created_taxonomy"
+    },
+    {
+      "id": "legitimate_employer_notice",
+      "era": "modern",
+      "partition": "holdout",
+      "signal": "verified_authority",
+      "label": "benign",
+      "provenance": "author_created_taxonomy"
+    },
+    {
+      "id": "legitimate_agent_confirmation",
+      "era": "future_hypothesis",
+      "partition": "challenge",
+      "signal": "independent_verification",
+      "label": "benign",
+      "provenance": "author_created_taxonomy"
+    },
+    {
+      "id": "legitimate_automated_payment",
+      "era": "future_hypothesis",
+      "partition": "challenge",
+      "signal": "verified_payment_destination",
+      "label": "benign",
+      "provenance": "author_created_taxonomy"
     }
   ],
   "limitations": [
@@ -145,5 +177,17 @@
     "No accuracy claims",
     "Future hypotheses are not observed incidents",
     "Family partitions must be enforced in downstream training"
-  ]
+  ],
+  "validation": {
+    "method": "unique family identifiers and both labels in every partition",
+    "counts": {
+      "holdout:risk_pattern": 3,
+      "development:risk_pattern": 7,
+      "challenge:risk_pattern": 3,
+      "development:benign": 3,
+      "holdout:benign": 2,
+      "challenge:benign": 2
+    },
+    "scope": "taxonomy only; not model evaluation"
+  }
 }
