@@ -21,7 +21,8 @@ def evaluate():
     times=[]
     for t,y in testing:
         start=perf_counter()
-        decision=fuse(infer(t,"ar")["level"],predict(b,t),np(n,t))["decision"]
+        language="ar" if any("\u0600" <= c <= "\u06ff" for c in t) else "en"
+        decision=fuse(infer(t,language)["level"],predict(b,t),np(n,t))["decision"]
         times.append(perf_counter()-start)
         matrix[y][decision]+=1
     recall=sum(matrix["fraud"][k] for k in ("high_risk","suspected_fraud"))/sum(matrix["fraud"].values())
