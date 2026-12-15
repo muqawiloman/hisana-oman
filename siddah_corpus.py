@@ -24,6 +24,14 @@ FAMILIES.update({
  "security_notice": ("benign", ["لا ترسل رمز التحقق لأي احد", "لا تحول المال بناء على رسالة مجهولة", "never send a verification code", "do not transfer money to strangers"], ["تحقق من المصدر", "اتصل بالجهة الرسمية", "verify the source", "contact official support"]),
 })
 TEST_FAMILIES.update({"fake_customs","fake_charity","receipt","security_notice"})
+# Additional independent synthetic scenario families (2026-12-15).
+FAMILIES.update({
+ "remote_support": ("fraud", ["ثبت برنامج التحكم عن بعد", "امنحني التحكم في جهازك", "install remote support software", "grant me remote access"], ["لحل مشكلة حسابك", "ولا تستشر احدا", "to fix your account", "without consulting anyone"]),
+ "marketplace_overpayment": ("fraud", ["حول فرق المبلغ للمشتري", "ارجع الزيادة قبل وصول الحوالة", "refund the buyer's excess payment", "return the overpayment before funds arrive"], ["الى حساب مختلف", "قبل تسليم السلعة", "to another account", "before handing over the item"]),
+ "maintenance_notice": ("benign", ["صيانة مجدولة للنظام", "الخدمة متوقفة مؤقتا", "scheduled system maintenance", "service temporarily unavailable"], ["لا يلزم منك اي اجراء", "تابع التطبيق الرسمي", "no action is required", "check the official app"]),
+ "library_notice": ("benign", ["كتابك جاهز للاستلام", "موعد اعادة الكتاب", "your library book is ready", "your book return date"], ["راجع المكتبة", "خلال ساعات العمل", "visit the library", "during opening hours"]),
+})
+# Keep new families out of the existing held-out benchmark.
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
