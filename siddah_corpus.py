@@ -25,11 +25,13 @@ FAMILIES.update({
 })
 TEST_FAMILIES.update({"fake_customs","fake_charity","receipt","security_notice"})
 def corpus():
+    """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
     for family,(label,starts,ends) in FAMILIES.items():
         for a,b in product(starts,ends):
-            for text in (a+" "+b,a+"، "+b,a+"\n"+b):
-                rows.append((text,label,family))
+            if any("\u0600" <= c <= "\u06ff" for c in a) != any("\u0600" <= c <= "\u06ff" for c in b):
+                continue
+            rows.append((a+" "+b,label,family))
     return rows
 def split():
     rows=corpus()
