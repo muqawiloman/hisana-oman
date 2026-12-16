@@ -32,6 +32,13 @@ FAMILIES.update({
  "library_notice": ("benign", ["كتابك جاهز للاستلام", "موعد اعادة الكتاب", "your library book is ready", "your book return date"], ["راجع المكتبة", "خلال ساعات العمل", "visit the library", "during opening hours"]),
 })
 # Keep new families out of the existing held-out benchmark.
+# Training-only contrasts; held-out families remain unchanged.
+FAMILIES.update({
+ "fake_subscription": ("fraud", ["اشتراكك سينتهي ارسل بيانات البطاقة", "لتجديد الاشتراك ارسل الرقم السري", "subscription expires send card details", "renew your subscription by sharing your PIN"], ["عبر المحادثة", "دون فتح التطبيق الرسمي", "in this chat", "without using the official app"]),
+ "fake_rental": ("fraud", ["حول تأمين الشقة قبل المعاينة", "ادفع عربون السكن دون عقد", "transfer the rental deposit before viewing", "pay the housing deposit without a contract"], ["ولا تطلب اثبات الملكية", "الى محفظة مجهولة", "without proof of ownership", "to an unknown wallet"]),
+ "legitimate_subscription": ("benign", ["اشتراكك ينتهي الشهر القادم", "يمكن مراجعة اشتراكك", "your subscription expires next month", "review your subscription"], ["من التطبيق الرسمي", "لا ترسل بيانات البطاقة", "in the official app", "never send card details"]),
+ "legitimate_rental": ("benign", ["موعد معاينة الشقة مؤكد", "عقد الايجار جاهز للمراجعة", "your apartment viewing is confirmed", "rental agreement ready for review"], ["لا يلزم دفع عربون", "راجع العقد قبل الدفع", "no deposit is required", "review the contract before paying"]),
+})
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
