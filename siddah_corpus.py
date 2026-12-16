@@ -52,3 +52,29 @@ def split():
     rows=corpus()
     return ([(t,y) for t,y,f in rows if f not in TEST_FAMILIES],
             [(t,y) for t,y,f in rows if f in TEST_FAMILIES])
+
+
+# Independent calibration families; never included in legacy training or test.
+CALIBRATION_FAMILIES = {
+ "fake_tax_rebate": ("fraud", ["عشان تستلم استرداد الضريبة عطنا رمز البنك", "رد الضريبة يحتاج كلمة مرور حسابك", "tax rebate requires your banking code", "share your password to receive a tax rebate"], ["ولا تراجع الجهة الرسمية", "ارسلها في المحادثة", "do not contact the official agency", "send it in this chat"]),
+ "fake_tech_purchase": ("fraud", ["حول ثمن الجهاز قبل التحقق من البائع", "ادفع قيمة الهاتف لحساب غير معروف", "pay for the device before verifying the seller", "transfer the phone payment to an unknown account"], ["خارج منصة البيع", "دون فاتورة", "outside the marketplace", "without an invoice"]),
+ "clinic_notice": ("benign", ["تم تأكيد موعد العيادة", "نتائج الفحص متاحة في بوابة المريض", "clinic appointment confirmed", "your results are available in the patient portal"], ["راجع الاستقبال عند الوصول", "لا ترسل معلومات شخصية", "check in at reception", "do not send personal information"]),
+ "transport_notice": ("benign", ["تغير موعد الحافلة", "تذكرتك جاهزة في التطبيق", "bus departure time changed", "your ticket is ready in the app"], ["راجع الجدول الرسمي", "لا يلزم دفع اضافي", "check the official timetable", "no additional payment required"]),
+}
+
+def calibration_split():
+    """Return train, calibration, and legacy test without family overlap.
+
+    Calibration is synthetic and must not be reported as real-world accuracy.
+    The historical test has already been inspected; it is a regression set,
+    not a pristine final holdout.
+    """
+    assert not (set(CALIBRATION_FAMILIES) & set(FAMILIES))
+    calibration = []
+    for family, (label, starts, ends) in CALIBRATION_FAMILIES.items():
+        for a, b in product(starts, ends):
+            if any("\u0600" <= c <= "\u06ff" for c in a) == any("\u0600" <= c <= "\u06ff" for c in b):
+                calibration.append((a + " " + b, label))
+    train, test = split()
+    assert not ({t for t, _ in calibration} & {t for t, _ in train + test})
+    return train, calibration, test
