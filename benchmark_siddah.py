@@ -2,11 +2,11 @@ import json
 from time import perf_counter
 from siddah_engine import infer
 from siddah_fusion import fuse
-from siddah_corpus import split, TEST_FAMILIES, corpus
+from siddah_corpus import calibration_split, TEST_FAMILIES, corpus, CALIBRATION_FAMILIES
 from siddah_ml import train, predict
 from siddah_neural import train as nt, predict as np
 def evaluate():
-    training, testing=split()
+    training, calibration, testing=calibration_split()
     assert not ({t for t,_ in training}&{t for t,_ in testing})
     results={}
     for name,model,fn in [("bayes",train(training),predict),("neural",nt(training,epochs=15),np)]:
@@ -17,6 +17,29 @@ def evaluate():
         fp=matrix["benign"]["fraud"]
         results[name]={"matrix":matrix,"recall":tp/sum(matrix["fraud"].values()),"false_positive_rate":fp/sum(matrix["benign"].values()),"accuracy":(tp+matrix["benign"]["benign"])/len(testing)}
     b,n=train(training),nt(training,epochs=15)
+    # Exploratory threshold selection on calibration only, never legacy test.
+    scores=[(np(n,t)["raw_output"],y) for t,y in calibration]
+    negatives=sum(y=="benign" for _,y in scores)
+    positives=sum(y=="fraud" for _,y in scores)
+    assert negatives and positives
+    candidates=sorted({.65,1.0001}|{p for p,_ in scores if p>.35})
+    def counts(threshold):
+        return (sum(p>=threshold and y=="fraud" for p,y in scores),
+                sum(p>=threshold and y=="benign" for p,y in scores))
+    eligible=[t for t in candidates if counts(t)[1]/negatives<=.05]
+    threshold=max(eligible,key=lambda t:(counts(t)[0],-counts(t)[1],t))
+    tp,fp=counts(threshold)
+    cm={y:{p:0 for p in ("fraud","benign","uncertain")} for y in ("fraud","benign")}
+    for t,y in testing:
+        p=np(n,t)["raw_output"]
+        cm[y]["fraud" if p>=threshold else "benign" if p<=.35 else "uncertain"]+=1
+    results["neural_threshold_experiment"]={"threshold":threshold,"calibration_recall":tp/positives,
+        "calibration_false_positive_rate":fp/negatives,"calibration_benign_samples":negatives,
+        "calibration_fraud_samples":positives,"legacy_regression_matrix":cm,
+        "recall":cm["fraud"]["fraud"]/sum(cm["fraud"].values()),
+        "false_positive_rate":cm["benign"]["fraud"]/sum(cm["benign"].values()),
+        "runtime_changed":False,"probability_calibrated":False,
+        "limitation":"Synthetic calibration; historical test already inspected; no population inference."}
     matrix={y:{p:0 for p in ("high_risk","suspected_fraud","uncertain","low_observed_risk")} for y in ("fraud","benign")}
     times=[]
     by_language={}
@@ -45,6 +68,6 @@ def evaluate():
     results["fusion"]["by_language"]=by_language
     results["fusion"]["by_family"]={family:{"matrix":group,"samples":sum(sum(row.values()) for row in group.values()),"recall":sum(group["fraud"][k] for k in ("high_risk","suspected_fraud"))/sum(group["fraud"].values()) if sum(group["fraud"].values()) else None,"false_positive_rate":sum(group["benign"][k] for k in ("high_risk","suspected_fraud"))/sum(group["benign"].values()) if sum(group["benign"].values()) else None} for family,group in sorted(by_family.items())}
     assert sum(g["samples"] for g in results["fusion"]["by_family"].values())==len(testing)
-    return {"synthetic_only":True,"training":len(training),"testing":len(testing),"held_out_families":sorted(TEST_FAMILIES),"results":results}
+    return {"synthetic_only":True,"training":len(training),"testing":len(testing),"calibration":len(calibration),"calibration_families":sorted(CALIBRATION_FAMILIES),"held_out_families":sorted(TEST_FAMILIES),"results":results}
 if __name__=="__main__":
     print(json.dumps(evaluate(),indent=2))
