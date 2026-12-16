@@ -39,6 +39,15 @@ FAMILIES.update({
  "legitimate_subscription": ("benign", ["اشتراكك ينتهي الشهر القادم", "يمكن مراجعة اشتراكك", "your subscription expires next month", "review your subscription"], ["من التطبيق الرسمي", "لا ترسل بيانات البطاقة", "in the official app", "never send card details"]),
  "legitimate_rental": ("benign", ["موعد معاينة الشقة مؤكد", "عقد الايجار جاهز للمراجعة", "your apartment viewing is confirmed", "rental agreement ready for review"], ["لا يلزم دفع عربون", "راجع العقد قبل الدفع", "no deposit is required", "review the contract before paying"]),
 })
+
+# Training-only matched contexts: legitimate warnings versus requests.
+FAMILIES.update({
+ "fake_account_recovery": ("fraud", ["استعادة الحساب تتطلب ارسال الرمز السري", "لفتح حسابك شارك رمز الدخول", "account recovery requires sharing your login code", "send your access code to unlock the account"], ["في هذه المحادثة", "مع موظف الدعم المزعوم", "in this conversation", "with the alleged support agent"]),
+ "account_recovery_guidance": ("benign", ["استعد حسابك دون مشاركة رمز الدخول", "لا ترسل الرمز السري لموظف الدعم", "recover your account without sharing your login code", "never send your access code to support"], ["استخدم صفحة الاستعادة الرسمية", "تحقق من الجهة بنفسك", "use the official recovery page", "verify the provider independently"]),
+ "fake_ticket_resale": ("fraud", ["ادفع ثمن التذكرة قبل التحقق منها", "حول مبلغ التذكرة خارج منصة البيع", "pay for the ticket before verifying it", "transfer ticket payment outside the marketplace"], ["دون ضمان الاسترداد", "قبل الاطلاع على التذكرة", "without refund protection", "before seeing the ticket"]),
+ "ticket_safety_guidance": ("benign", ["تحقق من التذكرة قبل دفع ثمنها", "لا تحول مبلغ التذكرة خارج منصة البيع", "verify the ticket before paying for it", "do not transfer ticket payment outside the marketplace"], ["راجع سياسة الاسترداد", "استخدم منصة البيع الرسمية", "check the refund policy", "use the official marketplace"]),
+})
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
