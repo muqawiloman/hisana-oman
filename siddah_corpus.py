@@ -48,6 +48,13 @@ FAMILIES.update({
  "ticket_safety_guidance": ("benign", ["تحقق من التذكرة قبل دفع ثمنها", "لا تحول مبلغ التذكرة خارج منصة البيع", "verify the ticket before paying for it", "do not transfer ticket payment outside the marketplace"], ["راجع سياسة الاسترداد", "استخدم منصة البيع الرسمية", "check the refund policy", "use the official marketplace"]),
 })
 
+
+# Matched training-only scenarios: payroll and marketplace verification.
+FAMILIES.update({
+ "fake_payroll": ("fraud", ["لتحديث الراتب ارسل رمز الدخول", "شارك كلمة المرور لتعديل حساب الراتب", "send your login code to update payroll", "share your password to change payroll details"], ["عبر المحادثة", "دون مراجعة الموارد البشرية", "in this chat", "without contacting human resources"]),
+ "payroll_guidance": ("benign", ["لا تشارك رمز الدخول لتحديث الراتب", "راجع الموارد البشرية لتعديل حساب الراتب", "never share your login code to update payroll", "contact human resources to change payroll details"], ["عبر البوابة الرسمية", "تحقق من الطلب بنفسك", "through the official portal", "verify the request independently"]),
+})
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
