@@ -61,6 +61,18 @@ FAMILIES.update({
  "supplier_verification": ("benign", ["تحقق من تغيير حساب المورد", "لا تحول قيمة الفاتورة لحساب جديد دون تأكيد", "verify changes to supplier payment details", "do not pay an invoice to a new account without confirmation"], ["اتصل بالمورد عبر الرقم المعروف", "راجع سجل المورد المعتمد", "call the supplier on the known number", "check the approved supplier record"]),
 })
 
+# Authored code-switching examples, training only; no personal data.
+MIXED_TRAINING = (
+    ("عشان تستلم refund ارسل رمز التحقق في المحادثة", "fraud", "fake_refund"),
+    ("refund جاهز بس share your OTP مع الدعم", "fraud", "fake_refund"),
+    ("راجع refund في التطبيق الرسمي ولا تشارك الرمز", "benign", "invoice"),
+    ("your refund receipt جاهز للمراجعة بدون ارسال بيانات", "benign", "invoice"),
+    ("حدث supplier account وحول الفاتورة بدون تأكيد", "fraud", "fake_supplier_redirect"),
+    ("send payment للحساب الجديد ولا تتصل بالمورد", "fraud", "fake_supplier_redirect"),
+    ("قبل supplier payment تحقق من الحساب عبر الرقم المعروف", "benign", "supplier_verification"),
+    ("verify supplier details قبل تحويل الفاتورة", "benign", "supplier_verification"),
+)
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
@@ -69,6 +81,9 @@ def corpus():
             if any("\u0600" <= c <= "\u06ff" for c in a) != any("\u0600" <= c <= "\u06ff" for c in b):
                 continue
             rows.append((a+" "+b,label,family))
+    assert all(f in FAMILIES and f not in TEST_FAMILIES and FAMILIES[f][0] == y for _, y, f in MIXED_TRAINING)
+    rows.extend(MIXED_TRAINING)
+    assert len({t for t, _, _ in rows}) == len(rows)
     return rows
 def split():
     rows=corpus()
