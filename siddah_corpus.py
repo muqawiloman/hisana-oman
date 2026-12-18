@@ -55,6 +55,12 @@ FAMILIES.update({
  "payroll_guidance": ("benign", ["لا تشارك رمز الدخول لتحديث الراتب", "راجع الموارد البشرية لتعديل حساب الراتب", "never share your login code to update payroll", "contact human resources to change payroll details"], ["عبر البوابة الرسمية", "تحقق من الطلب بنفسك", "through the official portal", "verify the request independently"]),
 })
 
+# Training-only matched contexts: supplier invoice redirection.
+FAMILIES.update({
+ "fake_supplier_redirect": ("fraud", ["حول قيمة فاتورة المورد للحساب الجديد", "غير حساب دفع المورد دون تأكيد", "send the supplier invoice payment to the new account", "change supplier payment details without confirmation"], ["دون الاتصال بالمورد", "اعتمد هذه الرسالة فقط", "without calling the supplier", "trust this message alone"]),
+ "supplier_verification": ("benign", ["تحقق من تغيير حساب المورد", "لا تحول قيمة الفاتورة لحساب جديد دون تأكيد", "verify changes to supplier payment details", "do not pay an invoice to a new account without confirmation"], ["اتصل بالمورد عبر الرقم المعروف", "راجع سجل المورد المعتمد", "call the supplier on the known number", "check the approved supplier record"]),
+})
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
