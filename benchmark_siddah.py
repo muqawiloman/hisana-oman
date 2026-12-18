@@ -7,7 +7,19 @@ from siddah_ml import train, predict
 from siddah_neural import train as nt, predict as np
 def evaluate():
     training, calibration, testing=calibration_split()
-    assert not ({t for t,_ in training}&{t for t,_ in testing})
+    # Explicit split audit: family identifiers and text must be disjoint.
+    rows=corpus()
+    train_families={f for _,_,f in rows if f not in TEST_FAMILIES}
+    test_families={f for _,_,f in rows if f in TEST_FAMILIES}
+    calibration_families=set(CALIBRATION_FAMILIES)
+    family_sets=[train_families,calibration_families,test_families]
+    text_sets=[{t for t,_ in part} for part in (training,calibration,testing)]
+    for i in range(3):
+        for j in range(i+1,3):
+            if family_sets[i] & family_sets[j] or text_sets[i] & text_sets[j]:
+                raise ValueError("Scenario family or text leakage between splits")
+    if any(len(texts)!=len(part) for texts,part in zip(text_sets,(training,calibration,testing))):
+        raise ValueError("Duplicate text within split")
     results={}
     for name,model,fn in [("bayes",train(training),predict),("neural",nt(training,epochs=15),np)]:
         matrix={y:{p:0 for p in ("fraud","benign","uncertain")} for y in ("fraud","benign")}
@@ -68,6 +80,6 @@ def evaluate():
     results["fusion"]["by_language"]=by_language
     results["fusion"]["by_family"]={family:{"matrix":group,"samples":sum(sum(row.values()) for row in group.values()),"recall":sum(group["fraud"][k] for k in ("high_risk","suspected_fraud"))/sum(group["fraud"].values()) if sum(group["fraud"].values()) else None,"false_positive_rate":sum(group["benign"][k] for k in ("high_risk","suspected_fraud"))/sum(group["benign"].values()) if sum(group["benign"].values()) else None} for family,group in sorted(by_family.items())}
     assert sum(g["samples"] for g in results["fusion"]["by_family"].values())==len(testing)
-    return {"synthetic_only":True,"training":len(training),"testing":len(testing),"calibration":len(calibration),"calibration_families":sorted(CALIBRATION_FAMILIES),"held_out_families":sorted(TEST_FAMILIES),"results":results}
+    return {"synthetic_only":True,"split_audit":{"family_overlap":False,"exact_text_overlap":False,"training_families":sorted(train_families),"historical_test_only":True,"limitation":"Family IDs and exact text do not establish semantic independence."},"training":len(training),"testing":len(testing),"calibration":len(calibration),"calibration_families":sorted(CALIBRATION_FAMILIES),"held_out_families":sorted(TEST_FAMILIES),"results":results}
 if __name__=="__main__":
     print(json.dumps(evaluate(),indent=2))
