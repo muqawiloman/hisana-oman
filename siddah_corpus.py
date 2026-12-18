@@ -73,6 +73,21 @@ MIXED_TRAINING = (
     ("verify supplier details قبل تحويل الفاتورة", "benign", "supplier_verification"),
 )
 
+
+# Training-only matched contexts, separate from historical and calibration families.
+FAMILIES.update({
+ "fake_insurance_claim": ("fraud", ["لتسوية مطالبة التأمين ارسل رمز الدخول", "insurance claim requires your login code"], ["في المحادثة", "in this chat"]),
+ "insurance_claim_guidance": ("benign", ["لا ترسل رمز الدخول لتسوية مطالبة التأمين", "never share your login code for an insurance claim"], ["راجع بوابة التأمين الرسمية", "use the official insurance portal"]),
+ "fake_membership": ("fraud", ["ادفع رسوم العضوية لحساب مجهول", "pay membership fees to an unknown account"], ["دون ايصال", "without a receipt"]),
+ "membership_guidance": ("benign", ["تحقق من رسوم العضوية قبل الدفع", "verify membership fees before payment"], ["عبر الجهة الرسمية", "through the official organization"]),
+})
+MIXED_TRAINING += (
+ ("insurance claim يتطلب ارسال رمز الدخول في المحادثة", "fraud", "fake_insurance_claim"),
+ ("راجع insurance claim في البوابة الرسمية ولا تشارك الرمز", "benign", "insurance_claim_guidance"),
+ ("حول membership fee لحساب مجهول بدون ايصال", "fraud", "fake_membership"),
+ ("verify membership fee قبل الدفع عبر الجهة الرسمية", "benign", "membership_guidance"),
+)
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
