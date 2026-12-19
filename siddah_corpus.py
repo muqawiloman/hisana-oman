@@ -88,6 +88,21 @@ MIXED_TRAINING += (
  ("verify membership fee قبل الدفع عبر الجهة الرسمية", "benign", "membership_guidance"),
 )
 
+
+# Training-only matched scenarios: academic grants and equipment service.
+FAMILIES.update({
+ "fake_grant": ("fraud", ["ادفع رسوم المنحة لحساب مجهول", "pay grant fees to an unknown account"], ["دون خطاب رسمي", "without an official letter"]),
+ "grant_guidance": ("benign", ["تحقق من شروط المنحة قبل الدفع", "verify grant conditions before paying"], ["عبر المؤسسة الرسمية", "through the official institution"]),
+ "fake_equipment_service": ("fraud", ["شارك رمز الدخول لصيانة الجهاز", "share your login code for equipment service"], ["مع المتصل المجهول", "with the unknown caller"]),
+ "equipment_service_guidance": ("benign", ["لا تشارك رمز الدخول لصيانة الجهاز", "never share your login code for equipment service"], ["راجع مركز الصيانة المعتمد", "contact the authorized service center"]),
+})
+MIXED_TRAINING += (
+ ("grant fee حولها لحساب مجهول دون خطاب رسمي", "fraud", "fake_grant"),
+ ("verify grant conditions عبر المؤسسة الرسمية قبل الدفع", "benign", "grant_guidance"),
+ ("equipment service يطلب رمز الدخول مع متصل مجهول", "fraud", "fake_equipment_service"),
+ ("راجع equipment service المعتمد ولا تشارك رمز الدخول", "benign", "equipment_service_guidance"),
+)
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
