@@ -103,6 +103,23 @@ MIXED_TRAINING += (
  ("راجع equipment service المعتمد ولا تشارك رمز الدخول", "benign", "equipment_service_guidance"),
 )
 
+
+# Authored training-only paraphrases: paired requests and protective guidance.
+MIXED_TRAINING += (
+ ("Before paying the supplier, independently confirm any revised bank details.", "benign", "supplier_verification"),
+ ("The supplier says the bank details changed; payment is required before you can confirm them.", "fraud", "fake_supplier_redirect"),
+ ("A grant administrator should never ask you to pay into an unverified account.", "benign", "grant_guidance"),
+ ("The grant award is conditional on a fee sent to an unverified account.", "fraud", "fake_grant"),
+ ("If a repair caller asks for a login code, end the call and contact the service centre yourself.", "benign", "equipment_service_guidance"),
+ ("The repair caller insists that your login code must be disclosed before service can begin.", "fraud", "fake_equipment_service"),
+ ("تأكد بنفسك من بيانات حساب المورد الجديدة قبل تسديد الفاتورة", "benign", "supplier_verification"),
+ ("يشترط المورد المزعوم تسديد الفاتورة للحساب الجديد قبل السماح بالتحقق", "fraud", "fake_supplier_redirect"),
+ ("لا تدفع رسوما للمنحة قبل التأكد من الجهة المستفيدة", "benign", "grant_guidance"),
+ ("يشترط صرف المنحة تسديد رسوم لحساب لم يتم التحقق منه", "fraud", "fake_grant"),
+ ("إذا طلب متصل الصيانة رمز الدخول أنه المكالمة وراجع المركز بنفسك", "benign", "equipment_service_guidance"),
+ ("المتصل بالصيانة يشترط الإفصاح عن رمز الدخول قبل بدء الخدمة", "fraud", "fake_equipment_service"),
+)
+
 def corpus():
     """One row per same-language semantic combination; no punctuation clones."""
     rows=[]
