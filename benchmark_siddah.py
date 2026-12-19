@@ -45,7 +45,32 @@ def evaluate():
     results["neural_training_experiment"]={"trials":trials,"runtime_changed":False,
         "split":"synthetic calibration only","limitation":"Exploratory comparison; no independent final holdout or population inference."}
     b,n=train(training),nt(training,epochs=15)
-    # Exploratory threshold selection on calibration only, never legacy test.
+    # Shadow fusion experiment: compare alert policies on calibration only.
+    # Never change runtime decisions or select using the historical test.
+    policies = {"baseline": [], "dual_model_agreement": []}
+    for t,y in calibration:
+        language="ar" if any("\u0600" <= c <= "\u06ff" for c in t) else "en"
+        rule=infer(t,language)["level"]
+        bp,nn=predict(b,t),np(n,t)
+        baseline=fuse(rule,bp,nn)["decision"]
+        candidate=("suspected_fraud" if baseline=="uncertain" and
+                   bp["label"]==nn["label"]=="fraud" else baseline)
+        policies["baseline"].append((y,baseline))
+        policies["dual_model_agreement"].append((y,candidate))
+    def shadow_metrics(rows):
+        alerts=("high_risk","suspected_fraud")
+        pos=sum(y=="fraud" for y,_ in rows)
+        neg=sum(y=="benign" for y,_ in rows)
+        assert pos and neg
+        return {"fraud_samples":pos,"benign_samples":neg,
+                "recall":sum(y=="fraud" and d in alerts for y,d in rows)/pos,
+                "false_positive_rate":sum(y=="benign" and d in alerts for y,d in rows)/neg,
+                "fraud_as_low_risk_rate":sum(y=="fraud" and d=="low_observed_risk" for y,d in rows)/pos,
+                "uncertain_rate":sum(d=="uncertain" for _,d in rows)/len(rows)}
+    results["fusion_shadow_experiment"]={"policies":{k:shadow_metrics(v) for k,v in policies.items()},
+        "runtime_changed":False,"split":"synthetic calibration only",
+        "limitation":"Correlated lexical models; small calibration set; no independent final holdout."}
+
     scores=[(np(n,t)["raw_output"],y) for t,y in calibration]
     negatives=sum(y=="benign" for _,y in scores)
     positives=sum(y=="fraud" for _,y in scores)
