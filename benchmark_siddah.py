@@ -28,6 +28,22 @@ def evaluate():
         tp=matrix["fraud"]["fraud"]
         fp=matrix["benign"]["fraud"]
         results[name]={"matrix":matrix,"recall":tp/sum(matrix["fraud"].values()),"false_positive_rate":fp/sum(matrix["benign"].values()),"accuracy":(tp+matrix["benign"]["benign"])/len(testing)}
+    # Compare fixed configurations on calibration only; never tune on legacy test.
+    trials=[]
+    for epochs,rate,decay in [(15,.08,0.0),(30,.08,.03),(30,.15,.05)]:
+        for seed in (42,43,44):
+            candidate=nt(training,epochs=epochs,learning_rate=rate,decay=decay,seed=seed)
+            scores=[(np(candidate,t)["raw_output"],y) for t,y in calibration]
+            positives=sum(y=="fraud" for _,y in scores)
+            negatives=sum(y=="benign" for _,y in scores)
+            assert positives and negatives
+            trials.append({"epochs":epochs,"learning_rate":rate,"decay":decay,"seed":seed,
+                "recall":sum(p>=.65 and y=="fraud" for p,y in scores)/positives,
+                "false_positive_rate":sum(p>=.65 and y=="benign" for p,y in scores)/negatives,
+                "fraud_as_benign_rate":sum(p<=.35 and y=="fraud" for p,y in scores)/positives,
+                "uncertain_rate":sum(.35<p<.65 for p,_ in scores)/len(scores)})
+    results["neural_training_experiment"]={"trials":trials,"runtime_changed":False,
+        "split":"synthetic calibration only","limitation":"Exploratory comparison; no independent final holdout or population inference."}
     b,n=train(training),nt(training,epochs=15)
     # Exploratory threshold selection on calibration only, never legacy test.
     scores=[(np(n,t)["raw_output"],y) for t,y in calibration]
