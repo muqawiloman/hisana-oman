@@ -162,3 +162,27 @@ def calibration_split():
     train, test = split()
     assert not ({t for t, _ in calibration} & {t for t, _ in train + test})
     return train, calibration, test
+
+
+# Training-only hard negatives and matched coercive requests (2026-12-22).
+# Authored complete sentences; no external or personal data.
+FAMILIES.update({
+    "fake_dispute_resolution": ("fraud", [], []),
+    "dispute_resolution_guidance": ("benign", [], []),
+    "fake_device_pairing": ("fraud", [], []),
+    "device_pairing_guidance": ("benign", [], []),
+})
+MIXED_TRAINING += (
+    ("المتصل يدعي حل النزاع ويشترط دفع مبلغ قبل مراجعة سجل القضية", "fraud", "fake_dispute_resolution"),
+    ("The caller demands a settlement payment before allowing independent review of the dispute.", "fraud", "fake_dispute_resolution"),
+    ("لحل النزاع راجع سجل القضية بنفسك ولا تدفع بناء على اتصال مجهول", "benign", "dispute_resolution_guidance"),
+    ("A settlement may involve payment; verify the case and recipient independently before paying.", "benign", "dispute_resolution_guidance"),
+    ("موظف الدعم المزعوم يطلب الموافقة على اقتران جهاز لا تعرفه", "fraud", "fake_device_pairing"),
+    ("An unsolicited support caller insists you approve pairing a device you do not recognize.", "fraud", "fake_device_pairing"),
+    ("اذا ظهر طلب اقتران جهاز لم تبدأه بنفسك ارفض الطلب وراجع اعدادات الحساب", "benign", "device_pairing_guidance"),
+    ("Approve device pairing only when you initiated it and recognize the device.", "benign", "device_pairing_guidance"),
+    ("لازم تدفع settlement قبل ما يسمح لك المتصل بمراجعة القضية", "fraud", "fake_dispute_resolution"),
+    ("راجع case details بنفسك قبل اي settlement payment", "benign", "dispute_resolution_guidance"),
+    ("المتصل يطلب approve pairing لجهاز ما تعرفه", "fraud", "fake_device_pairing"),
+    ("ارفض device pairing اذا ما كنت انت اللي بدأته", "benign", "device_pairing_guidance"),
+)
