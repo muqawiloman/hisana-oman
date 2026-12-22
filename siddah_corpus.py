@@ -186,3 +186,25 @@ MIXED_TRAINING += (
     ("المتصل يطلب approve pairing لجهاز ما تعرفه", "fraud", "fake_device_pairing"),
     ("ارفض device pairing اذا ما كنت انت اللي بدأته", "benign", "device_pairing_guidance"),
 )
+
+# Training-only matched contexts: recovery service and donation verification.
+FAMILIES.update({
+    "fake_data_recovery": ("fraud", [], []),
+    "data_recovery_guidance": ("benign", [], []),
+    "fake_event_donation": ("fraud", [], []),
+    "event_donation_guidance": ("benign", [], []),
+})
+MIXED_TRAINING += (
+    ("A supposed recovery technician demands access to your private account before explaining the service.", "fraud", "fake_data_recovery"),
+    ("The caller refuses to provide a service agreement unless you first disclose your account credentials.", "fraud", "fake_data_recovery"),
+    ("يطلب فني مجهول بيانات دخول حسابك قبل توضيح خدمة استعادة الملفات", "fraud", "fake_data_recovery"),
+    ("A recovery technician can explain the service without asking for your private account credentials.", "benign", "data_recovery_guidance"),
+    ("Review the recovery service agreement independently before granting any access.", "benign", "data_recovery_guidance"),
+    ("راجع اتفاقية استعادة الملفات ولا تفصح عن بيانات الدخول لفني مجهول", "benign", "data_recovery_guidance"),
+    ("A supposed event organizer demands a donation to an unverified recipient and discourages independent checks.", "fraud", "fake_event_donation"),
+    ("The caller claims your donation must be sent before the organizer can confirm the campaign.", "fraud", "fake_event_donation"),
+    ("يدعي المتصل تنظيم فعالية ويشترط التبرع قبل التحقق من الجهة المستفيدة", "fraud", "fake_event_donation"),
+    ("Confirm the event organizer and donation recipient independently before contributing.", "benign", "event_donation_guidance"),
+    ("The event donation is optional; consult the organizer directly if you have questions.", "benign", "event_donation_guidance"),
+    ("التبرع للفعالية اختياري وتحقق من الجهة المنظمة قبل الدفع", "benign", "event_donation_guidance"),
+)
